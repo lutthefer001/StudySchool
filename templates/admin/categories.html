@@ -1,0 +1,58 @@
+{% extends 'admin/base.html' %}
+{% block title %}Kategoriyalar - Admin | StudySchool{% endblock %}
+{% block page_title %}📁 Kategoriyalar{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <div class="toolbar-left">
+    <span class="total-badge">Jami: {{ categories|length }} ta</span>
+  </div>
+  <a href="{{ url_for('admin_category_new') }}" class="btn-add">➕ Yangi Kategoriya</a>
+</div>
+
+<div class="admin-card">
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ikon</th>
+          <th>Nom</th>
+          <th>Slug</th>
+          <th>Rang</th>
+          <th>Kurslar</th>
+          <th>Tartib</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in categories %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td style="font-size:1.5rem;text-align:center;">{{ cat.icon }}</td>
+          <td><strong>{{ cat.name }}</strong></td>
+          <td><code>{{ cat.slug }}</code></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ cat.color }};"></div>
+              <code>{{ cat.color }}</code>
+            </div>
+          </td>
+          <td><span class="count-badge">{{ cat.course_count }}</span></td>
+          <td>{{ cat.order_num }}</td>
+          <td class="table-actions">
+            <a href="{{ url_for('category', slug=cat.slug) }}" target="_blank" class="action-btn view" title="Ko'rish">👁️</a>
+            <a href="{{ url_for('admin_category_edit', id=cat.id) }}" class="action-btn edit" title="Tahrirlash">✏️</a>
+            <form method="POST" action="{{ url_for('admin_category_delete', id=cat.id) }}" style="display:inline;" onsubmit="return confirm('Kategoriyani o\'chirasizmi?')">
+              <button type="submit" class="action-btn delete" title="O'chirish">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:#888;">Hali kategoriyalar yo'q</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

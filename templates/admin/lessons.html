@@ -1,0 +1,65 @@
+{% extends 'admin/base.html' %}
+{% block title %}Darslar - Admin | StudySchool{% endblock %}
+{% block page_title %}📖 Darslar{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <div class="toolbar-left">
+    <span class="total-badge">Jami: {{ lessons|length }} ta</span>
+    <form method="get" style="display:inline;margin-left:1rem;">
+      <select name="course_id" onchange="this.form.submit()" class="filter-select">
+        <option value="">Barcha kurslar</option>
+        {% for c in courses %}
+        <option value="{{ c.id }}" {% if course_filter and course_filter|int == c.id %}selected{% endif %}>{{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  <a href="{{ url_for('admin_lesson_new') }}" class="btn-add">➕ Yangi Dars</a>
+</div>
+
+<div class="admin-card">
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Dars Nomi</th>
+          <th>Kurs</th>
+          <th>Kategoriya</th>
+          <th>Video</th>
+          <th>Tartib</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lesson in lessons %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ lesson.title }}</strong></td>
+          <td><span class="cat-tag">{{ lesson.course_title }}</span></td>
+          <td><span style="font-size:0.8rem;color:#888;">{{ lesson.cat_name }}</span></td>
+          <td>
+            {% if lesson.youtube_url %}
+            <span class="video-badge">▶️ Mavjud</span>
+            {% else %}
+            <span style="color:#888;font-size:0.85rem;">—</span>
+            {% endif %}
+          </td>
+          <td>{{ lesson.order_num }}</td>
+          <td class="table-actions">
+            <a href="{{ url_for('lesson', slug=lesson.slug) }}" target="_blank" class="action-btn view">👁️</a>
+            <a href="{{ url_for('admin_lesson_edit', id=lesson.id) }}" class="action-btn edit">✏️</a>
+            <form method="POST" action="{{ url_for('admin_lesson_delete', id=lesson.id) }}" style="display:inline;" onsubmit="return confirm('Darsni o\'chirasizmi?')">
+              <button type="submit" class="action-btn delete">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;color:#888;">Hali darslar yo'q</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

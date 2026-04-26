@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} - StudySchool{% endblock %}
+
+{% block full_content %}
+<div class="content-layout">
+    <!-- Sidebar -->
+    <aside class="lesson-sidebar">
+        <div class="sidebar-group-title">{{ lesson.course_title }} darslari</div>
+        {% for l in all_lessons %}
+        <a href="{{ url_for('lesson', slug=l.slug) }}" class="sidebar-item {% if l.slug == lesson.slug %}active{% endif %}">
+            {{ l.title }}
+        </a>
+        {% endfor %}
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lesson-content-area">
+        <h1 class="lesson-title">{{ lesson.title }}</h1>
+        
+        <div class="nav-buttons">
+            {% if prev_lesson %}
+            <a href="{{ url_for('lesson', slug=prev_lesson.slug) }}" class="btn-nav">❮ Oldingi</a>
+            {% else %}
+            <div></div>
+            {% endif %}
+
+            {% if next_lesson %}
+            <a href="{{ url_for('lesson', slug=next_lesson.slug) }}" class="btn-nav">Keyingi ❯</a>
+            {% endif %}
+        </div>
+
+        <div class="lesson-body">
+            {{ lesson.content | safe }}
+        </div>
+
+        <div class="nav-buttons" style="margin-top: 50px; border-top: 1px solid #ddd; padding-top: 30px;">
+            {% if prev_lesson %}
+            <a href="{{ url_for('lesson', slug=prev_lesson.slug) }}" class="btn-nav">❮ Oldingi</a>
+            {% else %}
+            <div></div>
+            {% endif %}
+
+            {% if next_lesson %}
+            <a href="{{ url_for('lesson', slug=next_lesson.slug) }}" class="btn-nav">Keyingi ❯</a>
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+<!-- Floating Terminal -->
+<div id="terminalOverlay" class="terminal-overlay hidden" onclick="toggleTerminal()"></div>
+<div id="terminalWindow" class="terminal-window hidden">
+    <div class="terminal-header">
+        <strong>Study<span>School</span> Terminal</strong>
+        <button class="close-pg-btn" style="background:none; border:none; font-size:1.5rem; cursor:pointer;" onclick="toggleTerminal()">&times;</button>
+    </div>
+    <div class="terminal-body">
+        <div class="editor-part">
+            <p style="font-weight:700; margin-bottom:10px;">Kod tahrirlagich:</p>
+            <textarea id="codeEditor"></textarea>
+            <div style="margin-top:15px;">
+                <button onclick="runCode()" class="btn-nav" style="border:none; cursor:pointer;">Kodni ishga tushirish</button>
+            </div>
+        </div>
+        <div class="preview-part">
+            <p style="font-weight:700; margin-bottom:10px;">Natija:</p>
+            <iframe id="codePreview"></iframe>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var editor;
+document.addEventListener('DOMContentLoaded', function() {
+    editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+        mode: 'htmlmixed',
+        theme: 'dracula',
+        lineNumbers: true,
+        tabSize: 2
+    });
+    
+    // Check if there is an example code in the page
+    const example = document.querySelector('pre code');
+    if (example) {
+        editor.setValue(example.innerText);
+    }
+});
+
+function toggleTerminal(code = null) {
+    const window = document.getElementById('terminalWindow');
+    const overlay = document.getElementById('terminalOverlay');
+    window.classList.toggle('hidden');
+    overlay.classList.toggle('hidden');
+    
+    if (!window.classList.contains('hidden')) {
+        if (code) editor.setValue(code);
+        setTimeout(() => editor.refresh(), 100);
+    }
+}
+
+function runCode() {
+    const code = editor.getValue();
+    const preview = document.getElementById('codePreview');
+    const previewDoc = preview.contentDocument || preview.contentWindow.document;
+    previewDoc.open();
+    previewDoc.write(code);
+    previewDoc.close();
+}
+</script>
+{% endblock %}

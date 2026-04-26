@@ -1,0 +1,78 @@
+{% extends 'admin/base.html' %}
+{% block title %}{% if category %}Kategoriyani Tahrirlash{% else %}Yangi Kategoriya{% endif %} - Admin{% endblock %}
+{% block page_title %}{% if category %}✏️ Kategoriyani Tahrirlash{% else %}➕ Yangi Kategoriya{% endblock %}
+
+{% block content %}
+<div class="admin-card form-card">
+  <form method="POST" class="admin-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>📝 Kategoriya Nomi *</label>
+        <input type="text" name="name" value="{{ category.name if category else '' }}" 
+               placeholder="Masalan: Web Asoslari" required
+               oninput="autoSlug(this)">
+      </div>
+      <div class="form-group">
+        <label>🔗 Slug (URL uchun) *</label>
+        <input type="text" name="slug" id="slugField" value="{{ category.slug if category else '' }}" 
+               placeholder="web-asoslari">
+        <small>Faqat lotin harflari, raqamlar va tire (-)</small>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>😊 Ikon (Emoji)</label>
+        <input type="text" name="icon" value="{{ category.icon if category else '📚' }}" 
+               placeholder="📚" maxlength="10">
+        <small>Emoji yoki matn belgi</small>
+      </div>
+      <div class="form-group">
+        <label>🎨 Rang</label>
+        <div class="color-input-wrapper">
+          <input type="color" name="color" value="{{ category.color if category else '#4f46e5' }}" class="color-picker">
+          <input type="text" id="colorText" value="{{ category.color if category else '#4f46e5' }}" class="color-text" readonly>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>🔢 Tartib Raqami</label>
+        <input type="number" name="order_num" value="{{ category.order_num if category else 0 }}" min="0">
+        <small>Kichik raqam — yuqorida ko'rinadi</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>📋 Tavsif</label>
+      <textarea name="description" rows="3" placeholder="Bu kategoriya haqida qisqacha ma'lumot...">{{ category.description if category else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('admin_categories') }}" class="btn-cancel">← Bekor qilish</a>
+      <button type="submit" class="btn-save">
+        {% if category %}💾 Saqlash{% else %}➕ Qo'shish{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+const colorPicker = document.querySelector('.color-picker');
+const colorText = document.getElementById('colorText');
+if(colorPicker) {
+  colorPicker.addEventListener('input', () => colorText.value = colorPicker.value);
+}
+
+function autoSlug(input) {
+  const slugField = document.getElementById('slugField');
+  if (!slugField.dataset.manual) {
+    slugField.value = input.value.toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
+}
+document.getElementById('slugField').addEventListener('input', function(){
+  this.dataset.manual = 'true';
+});
+</script>
+{% endblock %}

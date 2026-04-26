@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }} - StudySchool{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">🏠 Bosh sahifa</a>
+      <span>›</span>
+      <a href="{{ url_for('category', slug=course.cat_slug) }}">{{ course.cat_name }}</a>
+      <span>›</span>
+      <span>{{ course.title }}</span>
+    </div>
+    <div class="page-hero-content">
+      <div class="page-hero-icon">{{ course.icon }}</div>
+      <h1>{{ course.title }}</h1>
+      <p>{{ course.description }}</p>
+      <span class="level-badge {{ course.level.replace(' ', '-') }}">{{ course.level }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="container content-wrapper">
+  {% if lessons %}
+  <div class="lessons-list-card">
+    <div class="lessons-list-header">
+      <h2>📋 Darslar Ro'yxati</h2>
+      <span class="lesson-count">{{ lessons|length }} ta dars</span>
+    </div>
+    <div class="lessons-list">
+      {% for lesson in lessons %}
+      <a href="{{ url_for('lesson', slug=lesson.slug) }}" class="lesson-item">
+        <div class="lesson-num">{{ loop.index }}</div>
+        <div class="lesson-info">
+          <div class="lesson-title">{{ lesson.title }}</div>
+          {% if lesson.youtube_url %}
+          <span class="has-video">▶️ Video mavjud</span>
+          {% endif %}
+        </div>
+        <div class="lesson-arrow">→</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% if first_lesson %}
+    <div class="lessons-list-footer">
+      <a href="{{ url_for('lesson', slug=first_lesson.slug) }}" class="btn-primary-lg">
+        ▶️ Birinchi Darsdan Boshlash
+      </a>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>Hali darslar qo'shilmagan</h3>
+    <p>Admin panel orqali darslar qo'shishingiz mumkin.</p>
+    <a href="{{ url_for('admin_lesson_new') }}" class="btn-primary">+ Dars Qo'shish</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

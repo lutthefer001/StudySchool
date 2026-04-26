@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} - StudySchool{% endblock %}
+
+{% block content %}
+<div class="page-hero" style="--accent: {{ category.color }}">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="{{ url_for('index') }}">🏠 Bosh sahifa</a>
+      <span>›</span>
+      <span>{{ category.name }}</span>
+    </div>
+    <div class="page-hero-content">
+      <div class="page-hero-icon">{{ category.icon }}</div>
+      <h1>{{ category.name }}</h1>
+      <p>{{ category.description }}</p>
+      <div class="course-count-badge">{{ courses|length }} kurs mavjud</div>
+    </div>
+  </div>
+</div>
+
+<div class="container content-wrapper">
+  {% if courses %}
+  <div class="courses-grid">
+    {% for course in courses %}
+    <a href="{{ url_for('course', slug=course.slug) }}" class="course-card">
+      <div class="course-card-header">
+        <span class="course-icon">{{ course.icon }}</span>
+        <span class="level-badge {{ course.level.replace(' ', '-') }}">{{ course.level }}</span>
+      </div>
+      <h3 class="course-title">{{ course.title }}</h3>
+      <p class="course-desc">{{ course.description }}</p>
+      <div class="course-card-footer">
+        <span class="start-btn">O'rganishni boshlash →</span>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>Hali kurslar qo'shilmagan</h3>
+    <p>Admin panel orqali kurslar qo'shishingiz mumkin.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

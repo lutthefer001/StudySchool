@@ -1,0 +1,57 @@
+{% extends 'admin/base.html' %}
+{% block title %}Kurslar - Admin | StudySchool{% endblock %}
+{% block page_title %}📚 Kurslar{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <div class="toolbar-left">
+    <span class="total-badge">Jami: {{ courses|length }} ta</span>
+  </div>
+  <a href="{{ url_for('admin_course_new') }}" class="btn-add">➕ Yangi Kurs</a>
+</div>
+
+<div class="admin-card">
+  <div class="admin-table-wrapper">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Kurs</th>
+          <th>Kategoriya</th>
+          <th>Daraja</th>
+          <th>Darslar</th>
+          <th>Tartib</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="font-size:1.2rem;">{{ course.icon }}</span>
+              <strong>{{ course.title }}</strong>
+            </div>
+          </td>
+          <td><span class="cat-tag">{{ course.cat_name }}</span></td>
+          <td><span class="level-badge {{ course.level.replace(' ', '-') }}">{{ course.level }}</span></td>
+          <td><span class="count-badge">{{ course.lesson_count }}</span></td>
+          <td>{{ course.order_num }}</td>
+          <td class="table-actions">
+            <a href="{{ url_for('course', slug=course.slug) }}" target="_blank" class="action-btn view">👁️</a>
+            <a href="{{ url_for('admin_lessons') }}?course_id={{ course.id }}" class="action-btn list" title="Darslar">📋</a>
+            <a href="{{ url_for('admin_course_edit', id=course.id) }}" class="action-btn edit">✏️</a>
+            <form method="POST" action="{{ url_for('admin_course_delete', id=course.id) }}" style="display:inline;" onsubmit="return confirm('Kursni o\'chirasizmi?')">
+              <button type="submit" class="action-btn delete">🗑️</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;color:#888;">Hali kurslar yo'q</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

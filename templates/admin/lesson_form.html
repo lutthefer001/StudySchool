@@ -1,0 +1,145 @@
+{% extends 'admin/base.html' %}
+{% block title %}{% if lesson %}Darsni Tahrirlash{% else %}Yangi Dars{% endif %} - Admin{% endblock %}
+{% block page_title %}{% if lesson %}✏️ Darsni Tahrirlash{% else %}➕ Yangi Dars{% endblock %}
+
+{% block content %}
+<div class="admin-card form-card">
+  <form method="POST" class="admin-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>📝 Dars Nomi *</label>
+        <input type="text" name="title" value="{{ lesson.title if lesson else '' }}"
+               placeholder="Masalan: HTML nima?" required oninput="autoSlug(this)">
+      </div>
+      <div class="form-group">
+        <label>🔗 Slug</label>
+        <input type="text" name="slug" id="slugField" value="{{ lesson.slug if lesson else '' }}" placeholder="html-nima">
+        <small>Bo'sh qodirsangiz avtomatik yaratiladi</small>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>📚 Kurs *</label>
+        <select name="course_id" required>
+          <option value="">-- Kurs tanlang --</option>
+          {% for c in courses %}
+          <option value="{{ c.id }}" {% if lesson and lesson.course_id == c.id %}selected{% endif %}>
+            {{ c.cat_name }} → {{ c.title }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>🔢 Tartib Raqami</label>
+        <input type="number" name="order_num" value="{{ lesson.order_num if lesson else 0 }}" min="0">
+        <small>Kichik raqam — oldin ko'rinadi</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>🎥 YouTube Video Linki</label>
+      <input type="url" name="youtube_url" value="{{ lesson.youtube_url if lesson else '' }}"
+             placeholder="https://www.youtube.com/watch?v=..." id="youtubeUrl"
+             oninput="previewYoutube(this.value)">
+      <small>YouTube link joylashtiring — video darsda ko'rinadi</small>
+      <div id="videoPreview" class="video-preview-admin" style="display:none;">
+        <iframe id="previewIframe" src="" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>📄 Dars Mazmuni (HTML)</label>
+      <div class="editor-toolbar">
+        <button type="button" onclick="insertTag('h2')">H2</button>
+        <button type="button" onclick="insertTag('h3')">H3</button>
+        <button type="button" onclick="insertTag('p')">P</button>
+        <button type="button" onclick="insertTag('strong')">B</button>
+        <button type="button" onclick="insertTag('em')">I</button>
+        <button type="button" onclick="insertTag('ul')">UL</button>
+        <button type="button" onclick="insertTag('li')">LI</button>
+        <button type="button" onclick="insertCode()">Code</button>
+        <button type="button" onclick="insertPre()">Pre</button>
+        <button type="button" onclick="togglePreview()">👁️ Ko'rish</button>
+      </div>
+      <textarea name="content" id="contentEditor" rows="18"
+                placeholder="Dars mazmunini HTML formatida yozing...&#10;&#10;Misol:&#10;&lt;h2&gt;HTML nima?&lt;/h2&gt;&#10;&lt;p&gt;HTML veb-sahifalar uchun til.&lt;/p&gt;">{{ lesson.content if lesson else '' }}</textarea>
+      <div id="contentPreview" class="content-preview-admin" style="display:none;"></div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('admin_lessons') }}" class="btn-cancel">← Bekor qilish</a>
+      <button type="submit" class="btn-save">
+        {% if lesson %}💾 Saqlash{% else %}➕ Qo'shish{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+function autoSlug(input) {
+  const slugField = document.getElementById('slugField');
+  if (!slugField.dataset.manual) {
+    slugField.value = input.value.toLowerCase()
+      .replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-');
+  }
+}
+document.getElementById('slugField').addEventListener('input',function(){this.dataset.manual='true';});
+
+function previewYoutube(url) {
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&\n?#]+)/);
+  const preview = document.getElementById('videoPreview');
+  const iframe = document.getElementById('previewIframe');
+  if (match) {
+    iframe.src = `https://www.youtube.com/embed/${match[1]}`;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+    iframe.src = '';
+  }
+}
+
+// Init preview if editing
+const urlInput = document.getElementById('youtubeUrl');
+if (urlInput && urlInput.value) previewYoutube(urlInput.value);
+
+function insertTag(tag) {
+  const ta = document.getElementById('contentEditor');
+  const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd) || 'Matn';
+  const insert = `<${tag}>${sel}</${tag}>`;
+  const start = ta.selectionStart;
+  ta.value = ta.value.substring(0, start) + insert + ta.value.substring(ta.selectionEnd);
+  ta.focus();
+}
+function insertCode() {
+  const ta = document.getElementById('contentEditor');
+  const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd) || 'kod bu yerda';
+  const insert = `<code>${sel}</code>`;
+  const start = ta.selectionStart;
+  ta.value = ta.value.substring(0, start) + insert + ta.value.substring(ta.selectionEnd);
+  ta.focus();
+}
+function insertPre() {
+  const ta = document.getElementById('contentEditor');
+  const sel = ta.value.substring(ta.selectionStart, ta.selectionEnd) || 'kod blok';
+  const insert = `<pre><code>${sel}</code></pre>`;
+  const start = ta.selectionStart;
+  ta.value = ta.value.substring(0, start) + insert + ta.value.substring(ta.selectionEnd);
+  ta.focus();
+}
+let previewMode = false;
+function togglePreview() {
+  const editor = document.getElementById('contentEditor');
+  const preview = document.getElementById('contentPreview');
+  previewMode = !previewMode;
+  if (previewMode) {
+    preview.innerHTML = editor.value;
+    preview.style.display = 'block';
+    editor.style.display = 'none';
+  } else {
+    preview.style.display = 'none';
+    editor.style.display = 'block';
+  }
+}
+</script>
+{% endblock %}

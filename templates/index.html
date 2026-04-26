@@ -1,0 +1,45 @@
+
+{% extends 'base.html' %}
+{% block title %}StudySchool - Dasturlashni o'rganish bo'yicha eng katta o'zbek tili platformasi{% endblock %}
+
+{% block full_content %}
+<div class="w3-home">
+    <div class="w3-hero" style="background-color: var(--bg-nav); color: white; padding: 100px 20px; text-align: center;">
+        <h1 style="font-size: 4rem; font-weight: 800; margin-bottom: 20px;">Dasturlashni o'rganing</h1>
+        <p style="font-size: 1.5rem; color: var(--primary); font-weight: 700; margin-bottom: 40px;">Dunyoning eng oson dasturlash platformasi — endi o'zbek tilida!</p>
+        
+        <form action="{{ url_for('search') }}" method="get" class="w3-search-box" style="max-width: 600px; margin: 0 auto; position: relative;">
+            <input type="text" name="q" placeholder="Darslik qidirish... (masalan: HTML)" style="width: 100%; padding: 15px 25px; border-radius: 30px; border: none; font-size: 1.2rem;">
+            <button type="submit" style="position: absolute; right: 5px; top: 5px; bottom: 5px; background: var(--primary); border: none; border-radius: 30px; color: white; padding: 0 30px; cursor: pointer;">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="w3-container" style="padding: 60px 20px; max-width: 1200px; margin: 0 auto;">
+        <div class="w3-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+            {% for cat in categories[:6] %}
+            <div class="w3-card-home" style="background-color: #f1f1f1; padding: 40px; text-align: center; border-radius: 8px;">
+                <h2 style="font-size: 2rem;">{{ cat.name }}</h2>
+                <p style="color: #555; margin: 20px 0;">{{ cat.description }}</p>
+                <a href="{{ url_for('category', slug=cat.slug) }}" class="btn-nav" style="display: block; margin-top: 20px;">Yo'nalishni ko'rish</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="w3-path" style="background-color: #282A35; color: white; padding: 80px 20px; text-align: center;">
+        <h2>Dasturlashni qayerdan boshlash kerak?</h2>
+        <p style="margin-bottom: 40px;">StudySchool sizga aniq va bosqichma-bosqich o'quv rejalarini taklif qiladi.</p>
+        <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+            <a href="{{ url_for('course', slug='html-asoslari') }}" class="btn-nav" style="background: #FFF; color: #000; font-size: 1.5rem; padding: 20px 40px;">HTML Asoslari</a>
+            <a href="{{ url_for('course', slug='python-basics') }}" class="btn-nav" style="background: #FFF; color: #000; font-size: 1.5rem; padding: 20px 40px;">Python Asoslari</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.w3-card-home { transition: 0.3s; cursor: pointer; }
+.w3-card-home:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+</style>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'admin/base.html' %}
+{% block title %}{% if course %}Kursni Tahrirlash{% else %}Yangi Kurs{% endif %} - Admin{% endblock %}
+{% block page_title %}{% if course %}✏️ Kursni Tahrirlash{% else %}➕ Yangi Kurs{% endblock %}
+
+{% block content %}
+<div class="admin-card form-card">
+  <form method="POST" class="admin-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>📝 Kurs Nomi *</label>
+        <input type="text" name="title" value="{{ course.title if course else '' }}"
+               placeholder="Masalan: HTML Asoslari" required oninput="autoSlug(this)">
+      </div>
+      <div class="form-group">
+        <label>🔗 Slug *</label>
+        <input type="text" name="slug" id="slugField" value="{{ course.slug if course else '' }}" placeholder="html-asoslari">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>📁 Kategoriya *</label>
+        <select name="category_id" required>
+          <option value="">-- Tanlang --</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if course and course.category_id == cat.id %}selected{% endif %}>
+            {{ cat.icon }} {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>📊 Daraja</label>
+        <select name="level">
+          <option value="boshlangich" {% if course and course.level == 'boshlangich' %}selected{% endif %}>🟢 Boshlang'ich</option>
+          <option value="o'rta" {% if course and course.level == "o'rta" %}selected{% endif %}>🟡 O'rta</option>
+          <option value="murakkab" {% if course and course.level == 'murakkab' %}selected{% endif %}>🔴 Murakkab</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>😊 Ikon</label>
+        <input type="text" name="icon" value="{{ course.icon if course else '📖' }}" placeholder="📖" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label>🔢 Tartib</label>
+        <input type="number" name="order_num" value="{{ course.order_num if course else 0 }}" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>📋 Tavsif</label>
+      <textarea name="description" rows="3" placeholder="Kurs haqida qisqacha...">{{ course.description if course else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('admin_courses') }}" class="btn-cancel">← Bekor qilish</a>
+      <button type="submit" class="btn-save">
+        {% if course %}💾 Saqlash{% else %}➕ Qo'shish{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+function autoSlug(input) {
+  const slugField = document.getElementById('slugField');
+  if (!slugField.dataset.manual) {
+    slugField.value = input.value.toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
+  }
+}
+document.getElementById('slugField').addEventListener('input', function(){
+  this.dataset.manual = 'true';
+});
+</script>
+{% endblock %}

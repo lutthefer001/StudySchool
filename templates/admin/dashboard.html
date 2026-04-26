@@ -1,0 +1,116 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard - Admin | StudySchool{% endblock %}
+{% block page_title %}📊 Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-icon">📁</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.categories }}</div>
+      <div class="stat-label">Kategoriyalar</div>
+    </div>
+    <a href="{{ url_for('admin_categories') }}" class="stat-link">Ko'rish →</a>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-icon">📚</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.courses }}</div>
+      <div class="stat-label">Kurslar</div>
+    </div>
+    <a href="{{ url_for('admin_courses') }}" class="stat-link">Ko'rish →</a>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-icon">📖</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.lessons }}</div>
+      <div class="stat-label">Darslar</div>
+    </div>
+    <a href="{{ url_for('admin_lessons') }}" class="stat-link">Ko'rish →</a>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon">👁️</div>
+    <div class="stat-info">
+      <div class="stat-value">{{ stats.views_total }}</div>
+      <div class="stat-label">Jami Ko'rishlar</div>
+    </div>
+    <div class="stat-sub">Bugun: {{ stats.views_today }}</div>
+  </div>
+</div>
+
+<div class="admin-grid-2">
+  <!-- Quick Actions -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>⚡ Tezkor Amallar</h3>
+    </div>
+    <div class="quick-actions">
+      <a href="{{ url_for('admin_category_new') }}" class="qa-btn blue">
+        <span>➕</span> Kategoriya Qo'shish
+      </a>
+      <a href="{{ url_for('admin_course_new') }}" class="qa-btn purple">
+        <span>➕</span> Kurs Qo'shish
+      </a>
+      <a href="{{ url_for('admin_lesson_new') }}" class="qa-btn green">
+        <span>➕</span> Dars Qo'shish
+      </a>
+      <a href="{{ url_for('index') }}" target="_blank" class="qa-btn gray">
+        <span>🌐</span> Saytni Ko'rish
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Lessons -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <h3>🕐 Oxirgi Qo'shilgan Darslar</h3>
+      <a href="{{ url_for('admin_lessons') }}" class="card-header-link">Hammasi →</a>
+    </div>
+    <div class="recent-list">
+      {% for lesson in recent_lessons %}
+      <div class="recent-item">
+        <div class="recent-info">
+          <div class="recent-title">{{ lesson.title }}</div>
+          <div class="recent-sub">{{ lesson.course_title }}</div>
+        </div>
+        <div class="recent-actions">
+          {% if lesson.youtube_url %}<span class="has-video-badge">▶️</span>{% endif %}
+          <a href="{{ url_for('admin_lesson_edit', id=lesson.id) }}" class="recent-edit">✏️</a>
+        </div>
+      </div>
+      {% else %}
+      <p style="color:#888;text-align:center;padding:1rem 0;">Hali darslar yo'q</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-header">
+    <h3>💡 Qo'llanma</h3>
+  </div>
+  <div class="guide-steps">
+    <div class="guide-step">
+      <div class="guide-num">1</div>
+      <div class="guide-text">
+        <strong>Kategoriya yarating</strong>
+        <p>Avval Kategoriyalar bo'limida yangi yo'nalish qo'shing (masalan: "Web Asoslari")</p>
+      </div>
+    </div>
+    <div class="guide-step">
+      <div class="guide-num">2</div>
+      <div class="guide-text">
+        <strong>Kurs yarating</strong>
+        <p>Kategoriya ichiga kurs qo'shing (masalan: "HTML Asoslari")</p>
+      </div>
+    </div>
+    <div class="guide-step">
+      <div class="guide-num">3</div>
+      <div class="guide-text">
+        <strong>Dars va video qo'shing</strong>
+        <p>Kurs ichiga dars qo'shing va YouTube video linkini joylashtiring</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

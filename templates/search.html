@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Qidiruv: {{ q }} - StudySchool{% endblock %}
+
+{% block content %}
+<div class="container content-wrapper">
+  <div class="page-header-simple">
+    <h1>🔍 Qidiruv Natijalari</h1>
+    {% if q %}
+    <p>"<strong>{{ q }}</strong>" bo'yicha natijalar</p>
+    {% endif %}
+  </div>
+
+  <form action="{{ url_for('search') }}" method="get" class="search-form-big">
+    <input type="text" name="q" value="{{ q }}" placeholder="Mavzu yoki kalit so'z kiriting..." class="search-input-big" autofocus>
+    <button type="submit" class="btn-primary">🔍 Qidirish</button>
+  </form>
+
+  {% if q %}
+    {% if results.courses or results.lessons %}
+    
+    {% if results.courses %}
+    <div class="search-section">
+      <h2>📚 Kurslar ({{ results.courses|length }})</h2>
+      <div class="courses-grid">
+        {% for course in results.courses %}
+        <a href="{{ url_for('course', slug=course.slug) }}" class="course-card">
+          <h3 class="course-title">{{ course.icon }} {{ course.title }}</h3>
+          <p class="course-desc">{{ course.description }}</p>
+          <span class="level-badge {{ course.level }}">{{ course.level }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if results.lessons %}
+    <div class="search-section">
+      <h2>📖 Darslar ({{ results.lessons|length }})</h2>
+      <div class="lessons-search-list">
+        {% for lesson in results.lessons %}
+        <a href="{{ url_for('lesson', slug=lesson.slug) }}" class="lesson-search-item">
+          <div class="lsi-course">{{ lesson.course_title }}</div>
+          <div class="lsi-title">{{ lesson.title }}</div>
+          <div class="lsi-arrow">→</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">😔</div>
+      <h3>Hech narsa topilmadi</h3>
+      <p>"{{ q }}" bo'yicha hech qanday natija topilmadi. Boshqa kalit so'z sinab ko'ring.</p>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

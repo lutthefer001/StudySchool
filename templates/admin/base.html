@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin Panel - StudySchool{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+
+{% block full_page %}
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="admin-logo">
+      <span class="admin-logo-icon">🎓</span>
+      <div>
+        <div class="admin-logo-title">StudySchool</div>
+        <div class="admin-logo-sub">Admin Panel</div>
+      </div>
+    </div>
+
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <div class="admin-nav-sep">Tarkib</div>
+      <a href="{{ url_for('admin_categories') }}" class="admin-nav-item {% if 'categor' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📁</span> Kategoriyalar
+      </a>
+      <a href="{{ url_for('admin_courses') }}" class="admin-nav-item {% if 'course' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📚</span> Kurslar
+      </a>
+      <a href="{{ url_for('admin_lessons') }}" class="admin-nav-item {% if 'lesson' in request.endpoint %}active{% endif %}">
+        <span class="nav-icon">📖</span> Darslar
+      </a>
+      <div class="admin-nav-sep">Tizim</div>
+      <a href="{{ url_for('admin_change_password') }}" class="admin-nav-item {% if request.endpoint == 'admin_change_password' %}active{% endif %}">
+        <span class="nav-icon">🔑</span> Parol O'zgartirish
+      </a>
+      <a href="{{ url_for('index') }}" class="admin-nav-item" target="_blank">
+        <span class="nav-icon">🌐</span> Saytni Ko'rish ↗
+      </a>
+      <a href="{{ url_for('admin_logout') }}" class="admin-nav-item logout">
+        <span class="nav-icon">🚪</span> Chiqish
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="admin-main">
+    <header class="admin-header">
+      <button class="sidebar-toggle-btn" onclick="toggleAdminSidebar()">☰</button>
+      <div class="admin-header-title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="admin-header-user">
+        <span class="admin-user-badge">👤 {{ session.get('admin_username', 'Admin') }}</span>
+      </div>
+    </header>
+
+    <div class="admin-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+          <div class="flash-msg flash-{{ category }}">
+            {% if category == 'success' %}✅{% else %}❌{% endif %}
+            {{ message }}
+            <button onclick="this.parentElement.remove()">×</button>
+          </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+<script>
+function toggleAdminSidebar() {
+  document.getElementById('adminSidebar').classList.toggle('hidden');
+}
+// Auto-dismiss flash messages
+setTimeout(() => {
+  document.querySelectorAll('.flash-msg').forEach(el => el.style.opacity = '0');
+}, 4000);
+</script>
+</body>
+</html>
